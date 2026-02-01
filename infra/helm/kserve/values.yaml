@@ -1,0 +1,36 @@
+# KServe Helm values (kserve/kserve)
+kserve:
+  controller:
+    deploymentMode: Serverless  # Or RawDeployment
+    gateway:
+      domain: example.com  # For ingress
+
+  storageInitializer:
+    enabled: true
+
+ingress:
+  enabled: true
+  className: istio
+  host: kserve.example.com
+
+# For autoscaling
+autoscaler:
+  class: kpa.autoscaling.knative.dev  # Knative Pod Autoscaler
+
+# HPA configuration for RawDeployment mode
+hpa:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+# Pod Disruption Budget
+pdb:
+  enabled: true
+  minAvailable: 1
+
+# Security
+security:
+  dataPlane:
+    mtls: true

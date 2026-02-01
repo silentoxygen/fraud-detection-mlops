@@ -1,0 +1,56 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: fraud-model
+  namespace: fraud-infra
+  annotations:
+    serving.kserve.io/deploymentMode: Serverless
+spec:
+  predictor:
+    canaryTrafficPercent: 20  # 20% to canary
+    model:
+      modelFormat:
+        name: sklearn
+        version: "0"
+      storageUri: "s3://mlflow-artifacts/1/model"  # From MLflow
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 1Gi
+    canary:
+      model:
+        modelFormat:
+          name: sklearn
+          version: "0"
+        storageUri: "s3://mlflow-artifacts/2/model"  # New model
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 1Gi
+  explainer:
+    alibiexplainer:
+      type: AnchorTabular
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 1Gi
+  transformer:
+    custom:
+      container:
+        image: fraud-transformer:latest
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 200m
+            memory: 512Mi

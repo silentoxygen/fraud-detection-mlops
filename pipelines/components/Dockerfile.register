@@ -1,0 +1,11 @@
+FROM python:3.8-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY pipelines/components/register_model.py .
+COPY pipelines/components/mlflow_integration.py .
+
+CMD ["python", "register_model.py"]

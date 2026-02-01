@@ -1,0 +1,147 @@
+# Grafana Helm values
+adminPassword: admin  # Use secret
+
+persistence:
+  enabled: true
+  size: 10Gi
+  storageClass: local-storage
+
+service:
+  type: ClusterIP
+  port: 3000
+
+resources:
+  requests:
+    memory: 256Mi
+    cpu: 250m
+  limits:
+    memory: 512Mi
+    cpu: 500m
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+    - name: Prometheus
+      type: prometheus
+      url: http://prometheus-server.fraud-infra.svc.cluster.local:9090
+      access: proxy
+      isDefault: true
+    - name: Loki
+      type: loki
+      url: http://loki.fraud-infra.svc.cluster.local:3100
+      access: proxy
+
+# Add dashboards
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+    - name: 'default'
+      orgId: 1
+      folder: ''
+      type: file
+      disableDeletion: false
+      updateIntervalSeconds: 10
+      allowUiUpdates: true
+
+dashboards:
+  default:
+    kubernetes-cluster:
+      gnetId: 7249
+      revision: 1
+      datasource: Prometheus
+    postgresql:
+      gnetId: 9628
+      revision: 1
+      datasource: Prometheus
+    minio:
+      gnetId: 13502
+      revision: 1
+      datasource: Prometheus
+    fraud-monitoring:
+      json: |
+        {
+          "dashboard": {
+            "id": null,
+            "title": "Fraud Detection Monitoring",
+            "tags": ["fraud", "mlops", "kserve"],
+            "timezone": "browser",
+            "panels": [
+              {
+                "id": 1,
+                "title": "KServe Inference Requests",
+                "type": "graph",
+                "targets": [
+                  {
+                    "expr": "rate(kserve_requests_total{namespace=\"fraud-infra\"}[5m])",
+                    "legendFormat": "{{inferenceservice}}"
+                  }
+                ],
+                "yaxes": [
+                  {
+                    "unit": "reqps"
+                  }
+                ]
+              },
+              {
+                "id": 2,
+                "title": "KServe Inference Latency",
+                "type": "graph",
+                "targets": [
+                  {
+                    "expr": "histogram_quantile(0.95, rate(kserve_request_duration_seconds_bucket{namespace=\"fraud-infra\"}[5m]))",
+                    "legendFormat": "95th percentile"
+                  }
+                ],
+                "yaxes": [
+                  {
+                    "unit": "s"
+                  }
+                ]
+              },
+              {
+                "id": 3,
+                "title": "Data Drift Score",
+                "type": "graph",
+                "targets": [
+                  {
+                    "expr": "drift_data_score",
+                    "legendFormat": "Data Drift"
+                  }
+                ]
+              },
+              {
+                "id": 4,
+                "title": "Prediction Drift Score",
+                "type": "graph",
+                "targets": [
+                  {
+                    "expr": "drift_prediction_score",
+                    "legendFormat": "Prediction Drift"
+                  }
+                ]
+              },
+              {
+                "id": 5,
+                "title": "Retraining Triggers",
+                "type": "stat",
+                "targets": [
+                  {
+                    "expr": "sum(increase(retraining_triggered_total[1h]))",
+                    "legendFormat": "Triggers"
+                  }
+                ]
+              }
+            ],
+            "time": {
+              "from": "now-1h",
+              "to": "now"
+            },
+            "refresh": "30s"
+          }
+        }
+
+# For prod: enable ingress with TLS
+ingress:
+  enabled: false

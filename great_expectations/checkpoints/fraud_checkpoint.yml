@@ -1,0 +1,27 @@
+name: fraud_checkpoint
+config_version: 1.0
+template_name: checkpoint
+module_name: great_expectations.checkpoint
+class_name: Checkpoint
+run_name_template: "%Y%m%d-%H%M%S-fraud-validation"
+expectation_suite_name: fraud_transaction_suite
+batch_request: {}
+action_list:
+  - name: store_validation_result
+    action:
+      class_name: StoreValidationResultAction
+  - name: update_data_docs
+    action:
+      class_name: UpdateDataDocsAction
+validations:
+  - batch_request:
+      datasource_name: pandas
+      data_connector_name: runtime
+      data_asset_name: fraud_transactions
+      batch_identifiers:
+        default_identifier_name: default_identifier
+      runtime_parameters:
+        batch_data: $batch_data
+profilers: []
+ge_cloud_id: null
+expectation_suite_ge_cloud_id: null

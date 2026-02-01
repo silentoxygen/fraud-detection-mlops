@@ -1,0 +1,24 @@
+# Docker Registry Helm values (stable/docker-registry)
+persistence:
+  enabled: true
+  size: 10Gi
+  storageClass: local-storage
+
+service:
+  type: ClusterIP
+  port: 5000
+
+# For prod: enable auth and TLS
+secrets:
+  htpasswd: registry-secret  # Reference secret
+
+ingress:
+  enabled: false  # Enable with TLS in prod
+
+resources:
+  requests:
+    memory: 128Mi
+    cpu: 100m
+  limits:
+    memory: 256Mi
+    cpu: 200m

@@ -1,0 +1,47 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Base configuration for Kubeflow core components
+# Enables Pipelines, Katib, Notebooks, Profiles
+
+resources:
+  - ../../../manifests/apps/admission-webhook/upstream/base
+  - ../../../manifests/apps/centraldashboard/upstream/base
+  - ../../../manifests/apps/jupyter/jupyter-web-app/upstream/base
+  - ../../../manifests/apps/jupyter/notebook-controller/upstream/base
+  - ../../../manifests/apps/katib/upstream/base
+  - ../../../manifests/apps/kubeflow-pipelines/upstream/base
+  - ../../../manifests/apps/profiles/upstream/base
+  - ../../../manifests/apps/tensorboard/tensorboard-controller/upstream/base
+  - ../../../manifests/common/cert-manager/cert-manager/base
+  - ../../../manifests/common/istio-1-16/istio-crds/base
+  - ../../../manifests/common/istio-1-16/istio-install/base
+  - ../../../manifests/common/istio-1-16/istio/base
+  - ../../../manifests/common/knative/knative-serving/base
+  - ../../../manifests/common/knative/knative-eventing/base
+  - ../../../manifests/common/kubeflow-namespace/base
+  - ../../../manifests/common/kubeflow-roles/base
+  - ../../../manifests/common/oidc-authservice/base
+
+# Patches for production readiness
+patchesStrategicMerge:
+  - patches/resource-limits.yaml
+  - patches/security-context.yaml
+
+# Namespace
+namespace: kubeflow
+
+# Images
+images:
+  - name: gcr.io/kubeflow-images-public/centraldashboard
+    newTag: v1.7.0
+  - name: gcr.io/kubeflow-images-public/jupyter-web-app
+    newTag: v1.7.0
+  - name: gcr.io/kubeflow-images-public/notebook-controller
+    newTag: v1.7.0
+  - name: gcr.io/kubeflow-images-public/katib-controller
+    newTag: v1.7.0
+  - name: gcr.io/kubeflow-images-public/pipeline/api-server
+    newTag: 2.0.0
+  - name: gcr.io/kubeflow-images-public/profile-controller
+    newTag: v1.7.0

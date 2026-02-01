@@ -1,0 +1,80 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Fraud Detection Monitoring",
+    "tags": ["fraud", "mlops", "kserve"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "KServe Inference Requests",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(kserve_requests_total{namespace=\"fraud-infra\"}[5m])",
+            "legendFormat": "{{inferenceservice}}"
+          }
+        ],
+        "yaxes": [
+          {
+            "unit": "reqps"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "KServe Inference Latency",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(kserve_request_duration_seconds_bucket{namespace=\"fraud-infra\"}[5m]))",
+            "legendFormat": "95th percentile"
+          }
+        ],
+        "yaxes": [
+          {
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Data Drift Score",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "drift_data_score",
+            "legendFormat": "Data Drift"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Prediction Drift Score",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "drift_prediction_score",
+            "legendFormat": "Prediction Drift"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Retraining Triggers",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "sum(increase(retraining_triggered_total[1h]))",
+            "legendFormat": "Triggers"
+          }
+        ]
+      }
+    ],
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "refresh": "30s"
+  }
+}

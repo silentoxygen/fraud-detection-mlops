@@ -1,0 +1,20 @@
+FROM python:3.8-slim
+
+WORKDIR /app
+
+# Install system deps
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy component code
+COPY pipelines/components/ .
+
+# Set environment
+ENV PYTHONPATH=/app
+
+CMD ["python", "ingest_data.py"]

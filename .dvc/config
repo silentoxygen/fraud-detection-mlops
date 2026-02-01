@@ -1,0 +1,19 @@
+# DVC Configuration for data versioning
+core:
+  remote: minio-remote
+  machine: local
+  analytics: false
+
+remote:
+  minio-remote:
+    url: s3://fraud-data/
+    endpointurl: http://minio.fraud-infra.svc.cluster.local:9000
+    access_key_id: minio
+    secret_access_key: minio123
+    region: us-east-1
+
+# Data files to version
+data:
+  - data/raw/transactions.csv.dvc
+  - data/processed/features.csv.dvc
+  - models/fraud-model.pkl.dvc

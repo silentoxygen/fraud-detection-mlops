@@ -1,0 +1,48 @@
+# Feast Helm values (using feast-dev/feast chart)
+# Note: Feast chart may need custom setup for full deployment
+
+# Offline store: S3 (MinIO)
+offlineStore:
+  type: s3
+  s3:
+    bucket: feast-offline
+    endpoint: http://minio.fraud-infra.svc.cluster.local:9000
+    accessKey: minioadmin
+    secretKey: minioadmin  # Use secret
+
+# Online store: Redis
+onlineStore:
+  type: redis
+  redis:
+    host: redis.fraud-infra.svc.cluster.local
+    port: 6379
+
+# Feature server
+featureServer:
+  enabled: true
+  service:
+    type: ClusterIP
+    port: 6566
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 100m
+    limits:
+      memory: 512Mi
+      cpu: 200m
+
+# Registry
+registry:
+  local:
+    persistence:
+      enabled: true
+      size: 5Gi
+      storageClass: local-storage
+
+# For prod: enable TLS, auth
+ingress:
+  enabled: false
+
+# ServiceMonitor
+serviceMonitor:
+  enabled: true

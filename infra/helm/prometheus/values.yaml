@@ -1,0 +1,61 @@
+# Prometheus Helm values (prometheus-community/prometheus)
+# Note: For full prod setup, use kube-prometheus-stack chart
+
+server:
+  persistentVolume:
+    enabled: true
+    size: 10Gi
+    storageClass: local-storage
+
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 250m
+    limits:
+      memory: 512Mi
+      cpu: 500m
+
+service:
+  type: ClusterIP
+  port: 9090
+
+alertmanager:
+  enabled: true
+  persistentVolume:
+    enabled: true
+    size: 5Gi
+
+pushgateway:
+  enabled: true
+  service:
+    type: ClusterIP
+    port: 9091
+
+nodeExporter:
+  enabled: true
+
+kubeStateMetrics:
+  enabled: true
+
+# ServiceMonitors for other services
+additionalServiceMonitors:
+- name: postgresql
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: postgresql
+  endpoints:
+  - port: metrics
+- name: minio
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: minio
+  endpoints:
+  - port: http-metrics
+- name: kserve
+  selector:
+    matchLabels:
+      serving.kserve.io/inferenceservice: "fraud-model"
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 30s

@@ -1,0 +1,72 @@
+name: CD
+
+on:
+  push:
+    branches: [ main ]
+  workflow_run:
+    workflows: ["CI"]
+    types:
+      - completed
+
+jobs:
+  deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Download pipeline artifact
+      uses: actions/download-artifact@v3
+      with:
+        name: kubeflow-pipeline
+
+    - name: Set up kubectl
+      uses: azure/k8s-set-context@v3
+      with:
+        method: kubeconfig
+        kubeconfig: ${{ secrets.KUBE_CONFIG }}
+
+    - name: Deploy pipeline to Kubeflow
+      run: |
+        pip install kfp
+        python -c "
+        import kfp
+        client = kfp.Client(host='${{ secrets.KUBEFLOW_HOST }}')
+        client.upload_pipeline(
+            pipeline_package_path='fraud_detection_pipeline.yaml',
+            pipeline_name='fraud-detection-pipeline'
+        )
+        print('Pipeline deployed')
+        "
+
+    - name: Trigger pipeline run
+      run: |
+        python -c "
+        import kfp
+        client = kfp.Client(host='${{ secrets.KUBEFLOW_HOST }}')
+        experiment = client.create_experiment('fraud-experiments')
+        run = client.run_pipeline(
+            experiment_id=experiment.id,
+            job_name=f'fraud-run-{github.sha[:8]}',
+            pipeline_id=client.get_pipeline_id('fraud-detection-pipeline'),
+            params={'data_path': 's3://fraud-data/transactions.csv'}
+        )
+        print(f'Pipeline run triggered: {run.id}')
+        "
+
+    - name: Notify on failure
+      if: failure()
+      run: |
+        curl -X POST -H 'Content-type: application/json' \
+        --data '{"text":"CD Pipeline Failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}' \
+        ${{ secrets.SLACK_WEBHOOK }}
+
+  rollback:
+    if: failure()
+    runs-on: ubuntu-latest
+    needs: deploy
+    steps:
+    - name: Rollback notification
+      run: |
+        echo "Deployment failed, manual rollback required"

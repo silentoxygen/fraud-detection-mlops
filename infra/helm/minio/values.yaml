@@ -1,0 +1,35 @@
+# MinIO Helm values
+mode: standalone  # Use 'distributed' for HA in prod
+
+persistence:
+  enabled: true
+  size: 50Gi
+  storageClass: local-storage
+
+rootUser: minioadmin  # Use secret
+rootPassword: minioadmin  # Use secret
+
+service:
+  type: ClusterIP
+  port: 9000
+  consolePort: 9001
+
+console:
+  enabled: true
+
+resources:
+  requests:
+    memory: 512Mi
+    cpu: 250m
+  limits:
+    memory: 1Gi
+    cpu: 500m
+
+# For prod: enable TLS, ingress
+ingress:
+  enabled: false  # Enable with TLS in prod
+
+# Enable metrics
+metrics:
+  serviceMonitor:
+    enabled: true

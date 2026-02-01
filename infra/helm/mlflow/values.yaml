@@ -1,0 +1,45 @@
+# MLflow Helm values (using community chart)
+backendStore:
+  postgres:
+    host: postgresql.fraud-infra.svc.cluster.local
+    port: 5432
+    database: mlflow
+    username: postgres
+    password: password  # Use secret
+
+artifactStore:
+  s3:
+    bucket: mlflow-artifacts
+    endpointUrl: http://minio.fraud-infra.svc.cluster.local:9000
+    accessKeyId: minioadmin
+    secretAccessKey: minioadmin  # Use secret
+
+service:
+  type: ClusterIP
+  port: 5000
+
+resources:
+  requests:
+    memory: 512Mi
+    cpu: 250m
+  limits:
+    memory: 1Gi
+    cpu: 500m
+
+persistence:
+  enabled: true
+  size: 10Gi
+  storageClass: local-storage
+
+# Enable tracking server
+extraEnvVars:
+  - name: MLFLOW_S3_IGNORE_TLS
+    value: "true"
+
+# For prod: enable ingress with TLS
+ingress:
+  enabled: false
+
+# ServiceMonitor for Prometheus
+serviceMonitor:
+  enabled: true

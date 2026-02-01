@@ -1,0 +1,37 @@
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: feast-materialization
+  namespace: fraud-infra
+spec:
+  schedule: "0 */6 * * *"  # Every 6 hours
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: materialize
+            image: feast:latest  # Custom image with script
+            command: ["python", "/app/materialize_features.py"]
+            env:
+            - name: AWS_ACCESS_KEY_ID
+              value: "minioadmin"
+            - name: AWS_SECRET_ACCESS_KEY
+              value: "minioadmin"
+            - name: AWS_ENDPOINT_URL
+              value: "http://minio.fraud-infra.svc.cluster.local:9000"
+            volumeMounts:
+            - name: feast-repo
+              mountPath: /app/features
+          volumes:
+          - name: feast-repo
+            configMap:
+              name: feast-repo-config
+          restartPolicy: OnFailure
+          resources:
+            requests:
+              memory: 512Mi
+              cpu: 250m
+            limits:
+              memory: 1Gi
+              cpu: 500m

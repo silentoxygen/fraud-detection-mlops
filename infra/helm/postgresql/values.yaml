@@ -1,0 +1,31 @@
+# PostgreSQL Helm values (bitnami/postgresql)
+auth:
+  postgresPassword: "password"  # Use secret in prod
+  username: postgres
+  password: "password"
+  database: mlflow
+
+primary:
+  persistence:
+    enabled: true
+    size: 10Gi
+    storageClass: local-storage
+
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 250m
+    limits:
+      memory: 512Mi
+      cpu: 500m
+
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+
+service:
+  type: ClusterIP
+  port: 5432
+
+# For HA in prod, enable readReplicas
